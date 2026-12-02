@@ -6,8 +6,6 @@ import statistics
 import time
 from pathlib import Path
 
-from langchain_groq import ChatGroq
-
 import config
 from rag import retrieve, candidates, answer
 
@@ -22,7 +20,7 @@ def first_rank(docs, expected):
     if isinstance(expected, str):
         expected = [expected]
     for i, doc in enumerate(docs, start=1):
-        src = doc.metadata.get("source", "").lower()
+        src = doc.metadata.get("source", "").replace("\\", "/").lower()
         if any(e.lower() in src for e in expected):
             return i
     return None
@@ -31,7 +29,7 @@ def first_rank(docs, expected):
 def judge_groundedness(question, generated, docs):
     """Graded LLM-as-judge: 1-5 score + the single unsupported claim (or 'none')."""
     context = "\n\n".join(d.page_content for d in docs)
-    judge = ChatGroq(model=config.LLM_MODEL, temperature=0)
+    judge = config.get_llm()
     raw = judge.invoke(
         "You grade whether an ANSWER is grounded in the SOURCE TEXT.\n"
         "Reply in EXACTLY this format:\n"

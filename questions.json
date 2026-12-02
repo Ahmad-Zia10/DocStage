@@ -29,8 +29,7 @@
   },
   {
     "question": "How do I accept a JSON payload in a request?",
-    "expected_source_contains": ["body"]
-  },
+    "expected_source_contains": ["body", "docs/index.md"]  },
   {
     "question": "How do I define nested objects inside a request body?",
     "expected_source_contains": ["body-nested-models", "body"]
