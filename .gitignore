@@ -13,3 +13,11 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Editor
+.vscode/
+
+# Local scratch (not part of the project)
+problem.cpp
+test.py
+score_check.py
