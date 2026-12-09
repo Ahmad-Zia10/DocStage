@@ -1,7 +1,8 @@
 from langchain_core.documents import Document
 
 import config
-from agent.nodes import route_after_grade, route_after_classify, grade_docs
+from agent.nodes import route_after_grade, route_after_classify, grade_docs, contextualize_question
+from langchain_core.messages import HumanMessage
 
 
 # Routers: pure functions, no API calls
@@ -29,3 +30,8 @@ def test_grader_accepts_relevant_docs():
                                 "the same way you use Query and Path.")
     state = {"question": "How do I read a cookie?", "docs": [doc]}
     assert grade_docs(state)["relevant"] is True
+
+def test_first_turn_skips_contextualize():
+    state = {"messages": [HumanMessage("How do I read a cookie?")],
+             "question": "How do I read a cookie?"}
+    assert contextualize_question(state) == {}
