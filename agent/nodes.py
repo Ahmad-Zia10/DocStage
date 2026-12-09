@@ -1,10 +1,11 @@
 from typing import Literal
 
+from langchain_core.messages import AIMessage
 from pydantic import BaseModel, Field
 
 import config
 from rag import retrieve, generate
-from agent.prompts import CLASSIFY_PROMPT, GRADE_PROMPT, REWRITE_PROMPT
+from agent.prompts import CLASSIFY_PROMPT, GRADE_PROMPT, REWRITE_PROMPT, CONDENSE_PROMPT
 
 
 class Intent(BaseModel):
@@ -23,6 +24,18 @@ class Grade(BaseModel):
 
 # ------------------------------------------------------------------ nodes
 
+def contextualize_question(state):
+    """Turn a follow-up like 'and how do I set one?' into a standalone question."""
+    history = state["messages"][:-1][-config.HISTORY_MESSAGES:]   # earlier turns only
+    if not history:
+        return {}   # first turn: nothing to resolve, skip the LLM call
+
+    lines = [f"{m.type}: {m.content[:300]}" for m in history]    # trim long answers
+    prompt = CONDENSE_PROMPT.format(history="\n".join(lines), question=state["question"])
+    standalone = config.get_llm().invoke(prompt).content.strip()
+    return {"question": standalone, "query": standalone}
+
+
 def classify_question(state):
     prompt = CLASSIFY_PROMPT.format(question=state["question"])
     result = config.get_llm().with_structured_output(Intent).invoke(prompt)
@@ -30,7 +43,8 @@ def classify_question(state):
 
 
 def refuse(state):
-    return {"docs": [], "answer": "I can only answer questions about FastAPI and its documentation."}
+    text = "I can only answer questions about FastAPI and its documentation."
+    return {"docs": [], "answer": text, "messages": [AIMessage(text)]}
 
 
 def retrieve_docs(state):
@@ -50,18 +64,17 @@ def rewrite_query(state):
 
 
 def generate_answer(state):
-    return {"answer": generate(state["question"], state["docs"])}
+    text = generate(state["question"], state["docs"])
+    return {"answer": text, "messages": [AIMessage(text)]}
 
 
 def escalate(state):
-    return {
-        "docs": [],
-        "answer": (
-            f"I couldn't find a reliable answer in the FastAPI docs after "
-            f"{state['attempts']} searches (last search: \"{state['query']}\"). "
-            "Try rephrasing the question, or check the docs directly."
-        ),
-    }
+    text = (
+        f"I couldn't find a reliable answer in the FastAPI docs after "
+        f"{state['attempts']} searches (last search: \"{state['query']}\"). "
+        "Try rephrasing the question, or check the docs directly."
+    )
+    return {"docs": [], "answer": text, "messages": [AIMessage(text)]}
 
 
 # ----------------------------------------------------------------- routers

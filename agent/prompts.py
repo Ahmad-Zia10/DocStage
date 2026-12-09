@@ -25,3 +25,11 @@ REWRITE_PROMPT = (
     "Question: {question}\n"
     "Previous query: {query}"
 )
+
+CONDENSE_PROMPT = (
+    "Given the conversation so far and a follow-up question, rewrite the follow-up "
+    "as a standalone question that makes sense without the conversation. "
+    "If it is already standalone, return it unchanged. Return only the question.\n\n"
+    "Conversation:\n{history}\n\n"
+    "Follow-up: {question}"
+)
