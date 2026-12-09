@@ -22,7 +22,7 @@ def ask(question, thread_id):
                 print(f"   relevant: {update['relevant']}")
             if node == "rewrite":
                 print(f"   new query: {update['query']}")
-            state.update(update)
+            state.update(update or {})
 
     print("\n" + state["answer"])
     if state["docs"]:
