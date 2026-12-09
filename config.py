@@ -67,3 +67,5 @@ def get_embeddings():
     #     return OpenAIEmbeddings(model=model_name)
 
     raise ValueError(f"Unknown EMBEDDING_PROVIDER: {EMBEDDING_PROVIDER}")
+
+HISTORY_MESSAGES = 6   # last 3 exchanges used to rewrite follow-up questions
